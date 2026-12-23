@@ -23,7 +23,7 @@ export function Welcome({ t, langs, replay, leaving, paused, onMenu, onBook, onD
   return (
     <section className={`welcome${arrived ? ' arrived' : ''}${leaving ? ' leaving' : ''}`} aria-label={t.welcome} inert={leaving} onClick={() => setArrived(true)}>
       <Hall3D view="inside" intro={replay} skip={arrived} paused={paused} onArrive={() => setArrived(true)} api={scene} />
-      <div className="welcome-top">{langs}</div>
+      <div className="welcome-top" onClick={(e) => e.stopPropagation()}>{langs}</div>
       {!arrived && <button className="skip" onClick={() => setArrived(true)}>{t.skip}</button>}
       {arrived && (
         <div className="welcome-ui">

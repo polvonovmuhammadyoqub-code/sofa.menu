@@ -7,6 +7,8 @@ import { formatPrice, strings, type Strings } from './i18n';
 import { Icon } from './icons';
 import { Kitchen } from './Kitchen';
 import { categories, dishById, dishes, type Dish, type Lang } from './menu';
+import type { PickedLine } from './pick';
+import { PickMe } from './PickMe';
 import type { DishStage } from './stage';
 import { Stage3D } from './Stage3D';
 import { Price, Sheet, Stepper, useStored } from './ui';
@@ -119,6 +121,8 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [booking, setBooking] = useState<HallId | null>(null);
   const [delivery, setDelivery] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [inMenu, setInMenu] = useState(false);
   const [welcome, setWelcome] = useState<'open' | 'leaving' | null>('open');
   const [replay, setReplay] = useState(true);
   const [query, setQuery] = useState('');
@@ -147,7 +151,7 @@ export function App() {
   };
   const scrollToId = (id: string, behavior: ScrollBehavior = 'smooth') => document.getElementById(id)?.scrollIntoView({ behavior });
   const entered = welcome === null || welcome === 'leaving';
-  const sheetOpen = !!openDish || cartOpen || !!booking || delivery;
+  const sheetOpen = !!openDish || cartOpen || !!booking || delivery || picking;
 
   const groups = useMemo(() => {
     const plain = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
@@ -161,6 +165,21 @@ export function App() {
     document.querySelectorAll('.group').forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [groups, entered]);
+
+  // Pick me tugmasi faqat menyu bo'limida ko'rinadi
+  useEffect(() => {
+    const el = document.getElementById('menu');
+    if (!el) { setInMenu(false); return; }
+    const io = new IntersectionObserver((es) => setInMenu(es[es.length - 1].isIntersecting), { rootMargin: '-45% 0px -45% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [entered]);
+
+  const addPicked = (lines: PickedLine[]) => {
+    setCart((c) => { const next = { ...c }; for (const l of lines) next[l.id] = Math.min(99, (next[l.id] ?? 0) + l.n); return next; });
+    setPicking(false);
+    setCartOpen(true);
+  };
 
   useEffect(() => {
     const el = tabs.current, b = el?.querySelector<HTMLElement>('[aria-current]');
@@ -260,10 +279,12 @@ export function App() {
       {count > 0 && !sheetOpen && !welcome && (
         <button className="cart-bar" onClick={() => setCartOpen(true)}><Icon name="bag" /><span>{t.order}</span><b key={count}>{count}</b><Price value={total} t={t} /></button>
       )}
+      {inMenu && !sheetOpen && !welcome && <button className="pick-fab" onClick={() => setPicking(true)}><Icon name="spark" /> Pick me</button>}
       <p className="sr" role="status">{notice && `${notice} ${t.added}`}</p>
 
       {openDish && <DishSheet dish={openDish} lang={lang} t={t} n={cart[openDish.id] ?? 0} set={(n) => setQty(openDish.id, n)} onClose={() => setOpenDish(null)} />}
       {cartOpen && <CartSheet cart={cart} setQty={setQty} clear={() => setCart({})} table={table} setTable={setTable} lang={lang} t={t} onClose={() => setCartOpen(false)} onDelivery={() => { setCartOpen(false); setDelivery(true); }} />}
+      {picking && <PickMe t={t} onClose={() => setPicking(false)} onAdd={addPicked} />}
       {booking && <Booking lang={lang} t={t} hall={booking} onClose={() => setBooking(null)} />}
       {delivery && <Delivery cart={cart} t={t} onClose={() => setDelivery(false)} onSent={() => setCart({})}
         onMenu={() => { setDelivery(false); if (welcome) enter(() => scrollToId('menu', 'instant')); else scrollToId('menu'); }}

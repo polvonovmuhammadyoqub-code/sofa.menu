@@ -152,14 +152,14 @@ export class HallScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 1.5));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.25;
-    this.scene.background = new THREE.Color('#0c0a09');
-    this.scene.fog = new THREE.Fog('#0c0a09', 9, 30);
+    this.renderer.toneMappingExposure = 1.75;
+    this.scene.background = new THREE.Color('#20160f');
+    this.scene.fog = new THREE.Fog('#20160f', 9, 30);
     const pm = new THREE.PMREMGenerator(this.renderer), env = new RoomEnvironment();
     const envMap = pm.fromScene(env, 0.05).texture;
-    this.scene.environment = envMap; this.scene.environmentIntensity = 0.13;
+    this.scene.environment = envMap; this.scene.environmentIntensity = 0.2;
     pm.dispose(); this.trash.push(envMap);
-    this.scene.add(new THREE.HemisphereLight('#ffcf9a', '#1a0d06', 0.35));
+    this.scene.add(new THREE.HemisphereLight('#ffcf9a', '#4a2a14', 0.8));
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffa552', 10, 14, 1.7); this.lights.push(l); this.scene.add(l); }
 
     this.buildAll();

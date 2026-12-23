@@ -14,6 +14,7 @@ npm run build
 - Taomlar, narxlar, tarkib: `src/dishes.json`, kategoriyalar: `src/menu.ts`
 - Band qilish vaqtlari, zallar: `src/config.ts`
 - 3D zal va kirish animatsiyasi: `src/hall.ts`
+- Pick me tanlovchisi (taom turlari va tanlash qoidasi): `src/pick.ts`. Yangi taomni `TASTE` ro'yxatiga ham qo'shing.
 - Matnlar va tarjima: `src/i18n.ts`
 - Ranglar: `src/styles.css` boshidagi `:root`
 

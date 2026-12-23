@@ -25,6 +25,7 @@ export function Stepper({ n, set, t, name, min = 0, max = 99 }: { n: number; set
 let openSheets = 0;
 export function Sheet({ className, label, onClose, t, children }: { className: string; label: string; onClose: () => void; t: Strings; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const downOutside = useRef(false);
   useEffect(() => {
     const el = ref.current!;
     if (!el.open) el.showModal();
@@ -33,7 +34,8 @@ export function Sheet({ className, label, onClose, t, children }: { className: s
     return () => { if (!--openSheets) document.documentElement.classList.remove('locked'); el.close(); };
   }, []);
   return (
-    <dialog ref={ref} className={`sheet ${className}`} aria-label={label} onCancel={(e) => { e.preventDefault(); onClose(); }} onPointerDown={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={`sheet ${className}`} aria-label={label} onCancel={(e) => { e.preventDefault(); onClose(); }} onClose={() => { if (!ref.current?.open) onClose(); }}
+      onPointerDown={(e) => { downOutside.current = e.target === ref.current; }} onClick={(e) => { if (e.target === ref.current && downOutside.current) onClose(); }}>
       <div className="sheet-body">
         <button type="button" className="round sheet-close" onClick={onClose} aria-label={t.close}><Icon name="close" /></button>
         {children}

@@ -38,7 +38,7 @@ void main(){
   vec3 c = texture2D(uMap, vUv).rgb;
   // Kursor ortidan yuradigan iliq nur
   float spot = exp(-dot(q - uLight, q - uLight) * 1.7);
-  c *= mix(.22, 1., uFocus) * (.9 + .38 * spot * uFocus);
+  c *= mix(.42, 1., uFocus) * (1.14 + .4 * spot * uFocus);
   c += vec3(.95, .5, .16) * spot * c * .28 * uFocus;
   gl_FragColor = vec4(c, a);
   #include <colorspace_fragment>
