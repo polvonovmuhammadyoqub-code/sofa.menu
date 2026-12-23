@@ -1,10 +1,23 @@
+import type { Text } from './menu';
+
+export type HallId = 'main' | 'vip' | 'banquet';
+
 /** Restoran sozlamalari. Yangi mijoz uchun shu faylni o'zgartiring. */
 export const config = {
   name: 'SOFA',
-  /** Masalan '+998901234567'. null bo'lsa telefon tugmasi ko'rinmaydi. */
-  phone: null as string | null,
+  /** Xalqaro ko'rinishda. null bo'lsa telefon va SMS tugmalari ko'rinmaydi. */
+  phone: '+998921985099' as string | null,
   /** To'liq https havola yoki null. */
-  instagram: null as string | null,
-  /** Bosh sahifadagi 3D aylanada ko'rinadigan taomlar (menu.ts dagi id). */
+  instagram: 'https://www.instagram.com/menu.yarat' as string | null,
+  address: null as string | null,
+  /** Bosh sahifadagi 3D aylanada ko'rinadigan taomlar (dishes.json dagi id). */
   heroDishes: ['ribeye-steak', 'pizza-margherita', 'beef-ramen', 'grilled-salmon', 'burrata-and-tomato', 'crispy-shrimp', 'chocolate-fondant'],
+  /** Band qilish vaqtlari (Toshkent vaqti). Har bir restoran uchun tekshiring. */
+  booking: { open: '11:00', lastSlot: '22:00', stepMinutes: 30, leadMinutes: 60, days: 14, maxGuests: 30 },
 };
+
+export const halls: { id: HallId; name: Text; text: Text }[] = [
+  { id: 'main', name: { uz: 'Asosiy zal', ru: 'Основной зал', en: 'Main hall' }, text: { uz: 'Ochiq oshxona ro‘parasida, har kungi uchrashuv va kechki ovqat uchun.', ru: 'Напротив открытой кухни, для встреч и ужинов каждый день.', en: 'Facing the open kitchen, for everyday meetings and dinners.' } },
+  { id: 'vip', name: { uz: 'VIP xona', ru: 'VIP-комната', en: 'VIP room' }, text: { uz: 'Bitta katta davra stoli, yopiq eshik va xotirjam suhbat.', ru: 'Один большой круглый стол, закрытая дверь и спокойный разговор.', en: 'One large round table, a closed door and quiet conversation.' } },
+  { id: 'banquet', name: { uz: 'Banket zali', ru: 'Банкетный зал', en: 'Banquet hall' }, text: { uz: 'Uzun dasturxon: tug‘ilgan kun, to‘y va katta davralar uchun.', ru: 'Длинный стол для дней рождения, свадеб и больших компаний.', en: 'A long table for birthdays, weddings and big groups.' } },
+];

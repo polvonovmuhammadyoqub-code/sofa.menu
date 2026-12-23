@@ -40,7 +40,7 @@ export function Kitchen({ lang, t, onCategory }: { lang: Lang; t: Strings; onCat
   useEffect(() => {
     goTo(1, false);
     layout();
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver((es) => setInView(es[es.length - 1].isIntersecting), { threshold: 0.25 });
     io.observe(rail.current!);
     addEventListener('resize', layout);
     return () => { io.disconnect(); removeEventListener('resize', layout); };

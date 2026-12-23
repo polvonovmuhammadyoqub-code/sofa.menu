@@ -1,54 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { config } from './config';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { About } from './About';
+import { Booking } from './Booking';
+import { config, type HallId } from './config';
+import { Delivery } from './Delivery';
 import { formatPrice, strings, type Strings } from './i18n';
 import { Icon } from './icons';
 import { Kitchen } from './Kitchen';
 import { categories, dishById, dishes, type Dish, type Lang } from './menu';
 import type { DishStage } from './stage';
 import { Stage3D } from './Stage3D';
+import { Price, Sheet, Stepper, useStored } from './ui';
+import { Welcome } from './Welcome';
 
 type Cart = Record<string, number>;
 const heroDishes = config.heroDishes.map((id) => dishById.get(id)).filter((d): d is Dish => !!d);
 const langs: Lang[] = ['uz', 'ru', 'en'];
-
-const read = <T,>(key: string, fallback: T): T => {
-  try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; }
-};
-function useStored<T>(key: string, initial: T) {
-  const [v, set] = useState<T>(() => read(key, initial));
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* maxfiy rejim */ } }, [key, v]);
-  return [v, set] as const;
-}
-
-const Price = ({ value, t }: { value: number; t: Strings }) => <span className="price">{formatPrice(value)} <small>{t.sum}</small></span>;
-
-function Stepper({ n, set, t, name }: { n: number; set: (n: number) => void; t: Strings; name: string }) {
-  return (
-    <div className="stepper">
-      <button onClick={() => set(n - 1)} aria-label={`${t.less}: ${name}`}><Icon name="minus" /></button>
-      <output>{n}</output>
-      <button onClick={() => set(Math.min(99, n + 1))} aria-label={`${t.more}: ${name}`}><Icon name="plus" /></button>
-    </div>
-  );
-}
-
-function Sheet({ className, label, onClose, t, children }: { className: string; label: string; onClose: () => void; t: Strings; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    if (!el.open) el.showModal();
-    document.documentElement.classList.add('locked');
-    return () => { document.documentElement.classList.remove('locked'); el.close(); };
-  }, []);
-  return (
-    <dialog ref={ref} className={`sheet ${className}`} aria-label={label} onCancel={(e) => { e.preventDefault(); onClose(); }} onPointerDown={(e) => e.target === ref.current && onClose()}>
-      <div className="sheet-body">
-        <button className="round sheet-close" onClick={onClose} aria-label={t.close}><Icon name="close" /></button>
-        {children}
-      </div>
-    </dialog>
-  );
-}
 
 function DishSheet({ dish, lang, t, n, set, onClose }: { dish: Dish; lang: Lang; t: Strings; n: number; set: (n: number) => void; onClose: () => void }) {
   const list = useMemo(() => [dish], [dish]);
@@ -75,8 +41,8 @@ function DishSheet({ dish, lang, t, n, set, onClose }: { dish: Dish; lang: Lang;
   );
 }
 
-function CartSheet({ cart, setQty, clear, table, setTable, lang, t, onClose }: {
-  cart: Cart; setQty: (id: string, n: number) => void; clear: () => void; table: string; setTable: (v: string) => void; lang: Lang; t: Strings; onClose: () => void;
+function CartSheet({ cart, setQty, clear, table, setTable, lang, t, onClose, onDelivery }: {
+  cart: Cart; setQty: (id: string, n: number) => void; clear: () => void; table: string; setTable: (v: string) => void; lang: Lang; t: Strings; onClose: () => void; onDelivery: () => void;
 }) {
   const [ticket, setTicket] = useState(false);
   const lines = dishes.filter((d) => cart[d.id]);
@@ -111,7 +77,10 @@ function CartSheet({ cart, setQty, clear, table, setTable, lang, t, onClose }: {
           ))}</ul>
           <label className="table-field"><span>{t.tableNo}</span><input value={table} inputMode="numeric" maxLength={3} onChange={(e) => setTable(e.target.value.replace(/\D/g, ''))} /></label>
           <p className="sum"><span>{t.total}</span><Price value={total} t={t} /></p>
-          <button className="cta full" onClick={() => setTicket(true)}>{t.show}</button>
+          <div className="cart-actions">
+            <button className={table ? 'cta' : 'ghost'} onClick={() => setTicket(true)}>{t.show}</button>
+            <button className={table ? 'ghost' : 'cta'} onClick={onDelivery}>{t.toDelivery}</button>
+          </div>
         </>
       )}
     </Sheet>
@@ -148,6 +117,10 @@ export function App() {
   const [hero, setHero] = useState(0);
   const [openDish, setOpenDish] = useState<Dish | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [booking, setBooking] = useState<HallId | null>(null);
+  const [delivery, setDelivery] = useState(false);
+  const [welcome, setWelcome] = useState<'open' | 'leaving' | null>('open');
+  const [replay, setReplay] = useState(true);
   const [query, setQuery] = useState('');
   const [activeCat, setActiveCat] = useState(categories[0].id);
   const [notice, setNotice] = useState('');
@@ -165,6 +138,17 @@ export function App() {
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
+  // Variant tanlangach kamera zal ichiga uchadi, ostidan menyu chiqadi
+  const enter = (then?: () => void) => {
+    setWelcome('leaving');
+    scrollTo({ top: 0, behavior: 'instant' });
+    setTimeout(() => { setWelcome(null); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+    if (then) requestAnimationFrame(() => requestAnimationFrame(then));
+  };
+  const scrollToId = (id: string, behavior: ScrollBehavior = 'smooth') => document.getElementById(id)?.scrollIntoView({ behavior });
+  const entered = welcome === null || welcome === 'leaving';
+  const sheetOpen = !!openDish || cartOpen || !!booking || delivery;
+
   const groups = useMemo(() => {
     const plain = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ'`]/g, '');
     const q = plain(query.trim());
@@ -176,7 +160,7 @@ export function App() {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActiveCat(e.target.id.slice(4))), { rootMargin: '-25% 0px -70% 0px' });
     document.querySelectorAll('.group').forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [groups]);
+  }, [groups, entered]);
 
   useEffect(() => {
     const el = tabs.current, b = el?.querySelector<HTMLElement>('[aria-current]');
@@ -191,20 +175,34 @@ export function App() {
     requestAnimationFrame(() => document.getElementById(`cat-${id}`)?.scrollIntoView());
   };
 
+  const langNav = (
+    <nav className="langs" aria-label={t.language}>
+      {langs.map((l) => <button key={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
+    </nav>
+  );
+
   return (
     <>
+      {welcome && <Welcome t={t} langs={langNav} replay={replay} leaving={welcome === 'leaving'} paused={!!booking || delivery}
+        onMenu={() => enter()} onBook={() => setBooking('main')} onDelivery={() => setDelivery(true)} onAbout={() => enter(() => scrollToId('about', 'instant'))} />}
+      {entered && <>
       <header className="top">
+        <button className="round sections" onClick={() => { setReplay(false); setWelcome('open'); }} aria-label={t.sections}><Icon name="grid" /></button>
         <a className="brand" href="#top">{config.name}</a>
         {table && <span className="table-tag">{t.table} {table}</span>}
-        <nav className="langs" aria-label={t.language}>
-          {langs.map((l) => <button key={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
+        <nav className="links" aria-label={t.sections}>
+          <button onClick={() => scrollToId('menu')}>{t.menu}</button>
+          <button onClick={() => scrollToId('about')}>{t.about}</button>
+          <button onClick={() => setBooking('main')}>{t.book}</button>
+          <button onClick={() => setDelivery(true)}>{t.delivery}</button>
         </nav>
+        {langNav}
       </header>
 
       <main id="top">
         <section className="hero" aria-roledescription="carousel">
           <h1 aria-label={`${config.name}: ${t.menu}`}>{config.name}</h1>
-          <Stage3D dishes={heroDishes} mode="ring" index={hero} onSelect={setHero} paused={!!openDish || cartOpen} api={stage} />
+          <Stage3D dishes={heroDishes} mode="ring" index={hero} onSelect={setHero} paused={sheetOpen} api={stage} />
           <div className="hero-ui">
             <div className="hero-dish" key={current.id} aria-live="polite">
               <h2>{current.name}</h2>
@@ -243,12 +241,12 @@ export function App() {
             ))}
           </div>
         </section>
+
+        <About lang={lang} t={t} paused={sheetOpen} onBook={setBooking} />
       </main>
 
       <footer className="wrap foot">
         <span className="brand">{config.name}</span>
-        {config.phone && <a href={`tel:${config.phone}`}>{t.call}: {config.phone}</a>}
-        {config.instagram && <a href={config.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>}
         <details>
           <summary>{t.credits}</summary>
           <p>
@@ -257,14 +255,19 @@ export function App() {
           </p>
         </details>
       </footer>
+      </>}
 
-      {count > 0 && !cartOpen && !openDish && (
+      {count > 0 && !sheetOpen && !welcome && (
         <button className="cart-bar" onClick={() => setCartOpen(true)}><Icon name="bag" /><span>{t.order}</span><b key={count}>{count}</b><Price value={total} t={t} /></button>
       )}
       <p className="sr" role="status">{notice && `${notice} ${t.added}`}</p>
 
       {openDish && <DishSheet dish={openDish} lang={lang} t={t} n={cart[openDish.id] ?? 0} set={(n) => setQty(openDish.id, n)} onClose={() => setOpenDish(null)} />}
-      {cartOpen && <CartSheet cart={cart} setQty={setQty} clear={() => setCart({})} table={table} setTable={setTable} lang={lang} t={t} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartSheet cart={cart} setQty={setQty} clear={() => setCart({})} table={table} setTable={setTable} lang={lang} t={t} onClose={() => setCartOpen(false)} onDelivery={() => { setCartOpen(false); setDelivery(true); }} />}
+      {booking && <Booking lang={lang} t={t} hall={booking} onClose={() => setBooking(null)} />}
+      {delivery && <Delivery cart={cart} t={t} onClose={() => setDelivery(false)} onSent={() => setCart({})}
+        onMenu={() => { setDelivery(false); if (welcome) enter(() => scrollToId('menu', 'instant')); else scrollToId('menu'); }}
+        onCart={() => { setDelivery(false); setCartOpen(true); }} />}
     </>
   );
 }

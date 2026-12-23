@@ -1,0 +1,76 @@
+import { useRef, useState } from 'react';
+import { config } from './config';
+import type { Strings } from './i18n';
+import { useStored } from './ui';
+
+/** 9 xonali mahalliy raqamga +998 qo'shadi; noto'g'ri bo'lsa null. */
+export function normalizePhone(raw: string) {
+  const d = raw.replace(/\D/g, '');
+  if (d.length === 9) return `+998${d}`;
+  return d.length >= 11 && d.length <= 15 ? `+${d}` : null;
+}
+export const showPhone = (p: string) => p.replace(/^\+998(\d\d)(\d{3})(\d\d)(\d\d)$/, '+998 $1 $2 $3 $4');
+
+export type SendState = { step: 'form' | 'sending' | 'failed' } | { step: 'sent'; reference: string };
+
+/** So'rovni serverga yuboradi. Qayta urinishda bir xil kalit ketadi, shuning uchun ikki marta yozilmaydi. */
+export function useRequest() {
+  const [state, setState] = useState<SendState>({ step: 'form' });
+  const key = useRef({ body: '', id: '' });
+  const send = async (payload: Record<string, unknown>) => {
+    const body = JSON.stringify(payload);
+    if (key.current.body !== body) key.current = { body, id: Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('') };
+    setState({ step: 'sending' });
+    try {
+      const r = await fetch('/api/telegram', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, key: key.current.id }), signal: AbortSignal.timeout(12000) });
+      const data = await r.json();
+      if (!r.ok || data?.ok !== true || typeof data.reference !== 'string') throw new Error();
+      setState({ step: 'sent', reference: data.reference });
+      return true;
+    } catch {
+      setState({ step: 'failed' });
+      return false;
+    }
+  };
+  return { state, send, reset: () => setState({ step: 'form' }) };
+}
+
+export interface Contact { name: string; phone: string }
+export const useContact = () => useStored<Contact>('sofa-contact', { name: '', phone: '' }, 'sessionStorage');
+
+export function ContactFields({ value, set, errors, t }: { value: Contact; set: (c: Contact) => void; errors: Record<string, string>; t: Strings }) {
+  return (
+    <div className="pair">
+      <Field label={t.name} error={errors.name}>{(p) => <input {...p} autoComplete="name" maxLength={60} value={value.name} onChange={(e) => set({ ...value, name: e.target.value })} />}</Field>
+      <Field label={t.phone} error={errors.phone}>{(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="90 123 45 67" value={value.phone} onChange={(e) => set({ ...value, phone: e.target.value })} />}</Field>
+    </div>
+  );
+}
+
+export function Field({ label, error, children }: { label: string; error?: string; children: (p: { 'aria-invalid'?: true }) => React.ReactNode }) {
+  return <label className="field"><span>{label}</span>{children(error ? { 'aria-invalid': true } : {})}{error && <em role="alert">{error}</em>}</label>;
+}
+
+export function Result({ state, text, t, retry, close }: { state: SendState; text: string; t: Strings; retry: () => void; close: () => void }) {
+  const [copied, setCopied] = useState(false);
+  if (state.step === 'sent') return (
+    <div className="result" role="status">
+      <svg className="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="M24 41l11 11 22-24" /></svg>
+      <h2>{t.sentTitle}</h2><p>{t.sentText} <b>{state.reference}</b></p>
+      <button className="cta full" onClick={close}>{t.ok}</button>
+    </div>
+  );
+  return (
+    <div className="result" role="alert">
+      <h2>{t.failTitle}</h2><p>{t.failText}</p>
+      <pre>{text}</pre>
+      {config.phone && <p className="big-phone">{showPhone(config.phone)}</p>}
+      <div className="result-actions">
+        {config.phone && <a className="cta" href={`tel:${config.phone}`}>{t.call}</a>}
+        {config.phone && <a className="ghost" href={`sms:${config.phone}?&body=${encodeURIComponent(text)}`}>{t.sms}</a>}
+        <button className="ghost" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => {})}>{copied ? t.copied : t.copy}</button>
+        <button className="ghost" onClick={retry}>{t.retry}</button>
+      </div>
+    </div>
+  );
+}

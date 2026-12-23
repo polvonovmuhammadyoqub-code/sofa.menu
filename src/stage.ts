@@ -133,7 +133,7 @@ export class DishStage {
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); });
+    const io = new IntersectionObserver((es) => { this.visible = es[es.length - 1].isIntersecting; this.wake(); });
     io.observe(canvas);
     const vis = () => this.wake();
     document.addEventListener('visibilitychange', vis);
@@ -292,7 +292,7 @@ export class DishStage {
   private tick = (now: number) => {
     this.raf = 0;
     if (this.disposed || !this.visible || document.hidden) return;
-    const dt = Math.min((now - this.last) / 1000, 0.05);
+    const dt = Math.min(Math.max(now - this.last, 0) / 1000, 0.05);
     this.last = now;
     const moving = this.render(dt);
     if (!this.calm || moving) this.raf = requestAnimationFrame(this.tick);
