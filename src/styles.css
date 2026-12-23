@@ -64,6 +64,7 @@ svg { flex: none; }
 .dots [aria-current]::before { width: 22px; background: var(--fire); }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @media (max-width: 420px) { .hero-buy .ghost, .hero-buy .cta { padding-inline: 16px; } .hero-buy .price { font-size: 17px; margin-right: 2px; } }
+@media (max-width: 380px) { .hero-buy { gap: 6px; } .hero-buy .ghost, .hero-buy .cta { padding-inline: 12px; gap: 4px; } .hero-buy .price { font-size: 16px; } }
 @media (min-width: 900px) and (min-height: 600px) {
   .stage-ring { inset: 2% 0 8%; }
   .hero-ui { grid-template-columns: 1fr auto 1fr; align-items: end; padding-bottom: 38px; }
