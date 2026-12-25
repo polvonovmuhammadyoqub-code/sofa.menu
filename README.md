@@ -14,6 +14,7 @@ npm run build
 - Taomlar, narxlar, tarkib: `src/dishes.json`, kategoriyalar: `src/menu.ts`
 - Band qilish vaqtlari, har zalga eng ko'p mehmon, bitta raqamdan kuniga nechta bron: `src/booking.json` (`days`: 2 = bugun va ertaga, `leadMinutes`: necha daqiqa oldin band qilish kerak, 0 = cheklov yo'q)
 - Zallar: `src/config.ts`
+- "To'lash" tugmasi hozir namoyish (pul yechilmaydi). Haqiqiy restoranga topshirishda `src/config.ts` da `demoPayment: false` qiling
 - 3D zal va kirish animatsiyasi: `src/hall.ts`
 - Pick me tanlovchisi (taom turlari va tanlash qoidasi): `src/pick.ts`. Yangi taomni `TASTE` ro'yxatiga ham qo'shing.
 - Matnlar va tarjima: `src/i18n.ts`

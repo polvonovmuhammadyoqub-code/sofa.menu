@@ -64,12 +64,13 @@ export function Field({ label, error, children }: { label: string; error?: strin
   return <label className="field"><span>{label}</span>{children(error ? { 'aria-invalid': true } : {})}{error && <em role="alert">{error}</em>}</label>;
 }
 
-export function Result({ state, text, t, retry, close }: { state: SendState; text: string; t: Strings; retry: () => void; close: () => void }) {
+export function Result({ state, text, note, t, retry, close }: { state: SendState; text: string; note?: string; t: Strings; retry: () => void; close: () => void }) {
   const [copied, setCopied] = useState(false);
   if (state.step === 'sent') return (
     <div className="result" role="status">
       <svg className="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" /><path d="M24 41l11 11 22-24" /></svg>
       <h2>{t.sentTitle}</h2><p>{t.sentText} <b>{state.reference}</b></p>
+      {note && <p className="demo-tag">{note}</p>}
       <button className="cta full" onClick={close}>{t.ok}</button>
     </div>
   );

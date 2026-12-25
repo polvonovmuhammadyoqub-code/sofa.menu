@@ -11,6 +11,8 @@ export const config = {
   /** To'liq https havola yoki null. */
   instagram: 'https://www.instagram.com/menu.yarat' as string | null,
   address: null as string | null,
+  /** Yetkazib berishda namoyish uchun "To'lash" tugmasi. Pul yechilmaydi. Haqiqiy restoranga topshirishda false qiling. */
+  demoPayment: true,
   /** Bosh sahifadagi 3D aylanada ko'rinadigan taomlar (dishes.json dagi id). */
   heroDishes: ['ribeye-steak', 'pizza-margherita', 'beef-ramen', 'grilled-salmon', 'burrata-and-tomato', 'crispy-shrimp', 'chocolate-fondant'],
   /** Band qilish vaqtlari (Toshkent vaqti) va cheklovlar src/booking.json da: server ham shu fayldan o'qiydi. */

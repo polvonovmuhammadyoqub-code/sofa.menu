@@ -25,6 +25,7 @@ test('band qilish xabari', () => {
 test('narx serverda hisoblanadi', () => {
   assert.match(buildMessage({ ...order, items: [{ id: 'beef-ramen', n: 2, price: 1 }] }, now), /Jami: 178 000 so‘m/);
   for (const bad of [{ items: [] }, { items: [{ id: 'yoq', n: 1 }] }, { items: [{ id: 'beef-ramen', n: -1 }] }, { address: '' }]) assert.equal(buildMessage({ ...order, ...bad }, now), null);
+  assert.match(buildMessage({ ...order, payment: 'demo' }, now), /DEMO, pul OLINMAGAN/); assert.match(buildMessage({ ...order, payment: 'paid' }, now), /To‘lov: qabul qilganda/);
   assert.match(buildMessage({ ...order, mode: 'pickup', address: '' }, now), /Olib ketish/);
 });
 test('server javoblari', async () => {

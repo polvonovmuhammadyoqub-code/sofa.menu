@@ -59,7 +59,7 @@ export function buildMessage(body, now = Date.now()) {
       seen.add(dish.id); total += dish.price * item.n;
       rows.push(`${item.n} × ${dish.name}: ${money(dish.price * item.n)}`);
     }
-    return [courier ? '🛵 Yetkazib berish buyurtmasi' : '🥡 Olib ketish buyurtmasi', ...rows, `Jami: ${money(total)} so‘m`, courier && `Manzil: ${address}`, ...tail].filter(Boolean).join('\n');
+    return [courier ? '🛵 Yetkazib berish buyurtmasi' : '🥡 Olib ketish buyurtmasi', ...rows, `Jami: ${money(total)} so‘m`, body.payment === 'demo' ? '⚠️ To‘lov: DEMO, pul OLINMAGAN' : 'To‘lov: qabul qilganda', courier && `Manzil: ${address}`, ...tail].filter(Boolean).join('\n');
   }
   return null;
 }

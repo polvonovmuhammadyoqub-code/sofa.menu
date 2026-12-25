@@ -295,3 +295,4 @@ body:has(.cart-bar) .pick-fab { height: 58px; border-radius: 29px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; } .check input { width: 20px; height: 20px; accent-color: var(--fire); flex: none; }
 .field input:disabled { opacity: .65; } .form-note { margin: -10px 0 0; font-size: 14px; } .pair { align-items: start; } .field { align-content: start; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.demo-tag { margin: 0; padding: 12px 16px; border-radius: 14px; border: 1px dashed var(--fire); font-size: 15px; } .pay .text { justify-self: center; }
