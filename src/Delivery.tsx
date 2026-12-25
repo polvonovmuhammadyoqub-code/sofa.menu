@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { config } from './config';
+import { normalizePhone, validName } from './contact';
 import { formatPrice, type Strings } from './i18n';
 import { dishes } from './menu';
-import { ContactFields, Field, normalizePhone, Result, useContact, useRequest } from './request';
+import { ContactFields, Field, Result, useContact, useRequest } from './request';
 import { Price, Sheet, useStored } from './ui';
 
 export function Delivery({ cart, t, onClose, onMenu, onCart, onSent }: { cart: Record<string, number>; t: Strings; onClose: () => void; onMenu: () => void; onCart: () => void; onSent: () => void }) {
@@ -19,7 +20,7 @@ export function Delivery({ cart, t, onClose, onMenu, onCart, onSent }: { cart: R
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     const phone = normalizePhone(contact.phone), errs: Record<string, string> = {};
-    if (contact.name.trim().length < 2) errs.name = t.errName;
+    if (!validName(contact.name)) errs.name = t.errName;
     if (!phone) errs.phone = t.errPhone;
     if (mode === 'courier' && address.trim().length < 5) errs.address = t.errAddress;
     setErrors(errs);

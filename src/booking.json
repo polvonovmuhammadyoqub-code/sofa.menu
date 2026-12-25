@@ -1,0 +1,9 @@
+{
+  "open": "11:00",
+  "lastSlot": "22:00",
+  "stepMinutes": 30,
+  "leadMinutes": 60,
+  "days": 14,
+  "maxPerPhone": 2,
+  "maxGuests": { "main": 12, "vip": 12, "banquet": 30 }
+}

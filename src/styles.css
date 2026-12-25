@@ -292,3 +292,6 @@ body:has(.cart-bar) .pick-fab { height: 58px; border-radius: 29px; }
 @media (max-width: 370px) { .top { gap: 8px; } .langs button { min-width: 34px; } .table-tag { font-size: 13px; white-space: nowrap; } .brand { font-size: 22px; } .welcome-ui nav > * { padding: 8px; font-size: 13.5px; gap: 6px; } .hero-nav { gap: 4px; } }
 .card button { flex-shrink: 0; }
 @media (max-width: 370px) { .card button:not(.card-open) { width: 38px; height: 38px; } .card .price { font-size: 13.5px; } body:has(.pick-dock) .cart-bar > span:not(.price) { display: none; } }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; } .check input { width: 20px; height: 20px; accent-color: var(--fire); flex: none; }
+.field input:disabled { opacity: .65; } .form-note { margin: -10px 0 0; font-size: 14px; } .pair { align-items: start; } .field { align-content: start; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }

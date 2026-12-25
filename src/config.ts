@@ -1,3 +1,4 @@
+import booking from './booking.json';
 import type { Text } from './menu';
 
 export type HallId = 'main' | 'vip' | 'banquet';
@@ -12,8 +13,8 @@ export const config = {
   address: null as string | null,
   /** Bosh sahifadagi 3D aylanada ko'rinadigan taomlar (dishes.json dagi id). */
   heroDishes: ['ribeye-steak', 'pizza-margherita', 'beef-ramen', 'grilled-salmon', 'burrata-and-tomato', 'crispy-shrimp', 'chocolate-fondant'],
-  /** Band qilish vaqtlari (Toshkent vaqti). Har bir restoran uchun tekshiring. */
-  booking: { open: '11:00', lastSlot: '22:00', stepMinutes: 30, leadMinutes: 60, days: 14, maxGuests: 30 },
+  /** Band qilish vaqtlari (Toshkent vaqti) va cheklovlar src/booking.json da: server ham shu fayldan o'qiydi. */
+  booking,
 };
 
 export const halls: { id: HallId; name: Text; text: Text }[] = [

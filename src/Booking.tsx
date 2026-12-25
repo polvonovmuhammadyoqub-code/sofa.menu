@@ -1,9 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { config, halls, type HallId } from './config';
+import { normalizePhone, normalizeTelegram, validEmail, validName } from './contact';
 import { Hall3D } from './Hall3D';
 import type { Strings } from './i18n';
 import type { Lang } from './menu';
-import { ContactFields, Field, normalizePhone, Result, useContact, useRequest } from './request';
+import { ContactFields, ExtraContactFields, Field, Result, useContact, useRequest } from './request';
 import { Sheet, Stepper } from './ui';
 
 const cfg = config.booking;
@@ -26,7 +27,10 @@ export function Booking({ lang, t, hall: first, onClose }: { lang: Lang; t: Stri
   const [hall, setHall] = useState<HallId>(first);
   const [date, setDate] = useState(() => (slotsFor(days[0]).length ? days[0] : days[1]));
   const [time, setTime] = useState('');
-  const [guests, setGuests] = useState(2);
+  const [guestsRaw, setGuests] = useState(2);
+  const maxGuests = cfg.maxGuests[hall], guests = Math.min(guestsRaw, maxGuests);
+  const opened = useRef(Date.now());
+  const trap = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
   const [contact, setContact] = useContact();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -34,20 +38,24 @@ export function Booking({ lang, t, hall: first, onClose }: { lang: Lang; t: Stri
   const slots = slotsFor(date);
   const chosen = slots.includes(time) ? time : '';
   const human = date.split('-').reverse().join('.');
-  const text = `${config.name}: ${t.book}\n${t.hall}: ${halls.find((h) => h.id === hall)!.name[lang]}\n${t.day}: ${human}, ${chosen}\n${t.guests}: ${guests}\n${contact.name}, ${normalizePhone(contact.phone) ?? contact.phone}${note ? `\n${note}` : ''}`;
+  const telegram = contact.sameTelegram ? normalizePhone(contact.phone) : normalizeTelegram(contact.telegram);
+  const text = `${config.name}: ${t.book}\n${t.hall}: ${halls.find((h) => h.id === hall)!.name[lang]}\n${t.day}: ${human}, ${chosen}\n${t.guests}: ${guests}\n${contact.name}, ${normalizePhone(contact.phone) ?? contact.phone}\nTelegram: ${telegram ?? ''}${note ? `\n${note}` : ''}`;
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const phone = normalizePhone(contact.phone), errs: Record<string, string> = {};
     if (!chosen) errs.time = t.errTime;
-    if (contact.name.trim().length < 2) errs.name = t.errName;
+    if (!validName(contact.name)) errs.name = t.errName;
     if (!phone) errs.phone = t.errPhone;
+    if (!telegram && !(contact.sameTelegram && !phone)) errs.telegram = t.errTelegram;
+    const email = contact.email.trim();
+    if (email && !validEmail(email)) errs.email = t.errEmail;
     setErrors(errs);
     if (Object.keys(errs).length) {
       requestAnimationFrame(() => document.querySelector('.booking [aria-invalid], .booking .slots-error')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
       return;
     }
-    void send({ kind: 'booking', hall, date, time: chosen, guests, name: contact.name.trim(), phone, note: note.trim() });
+    void send({ kind: 'booking', hall, date, time: chosen, guests, name: contact.name.trim(), phone, telegram, email, note: note.trim() }, { spent: Date.now() - opened.current, extra: trap.current?.value ?? '' });
   };
 
   return (
@@ -64,9 +72,13 @@ export function Booking({ lang, t, hall: first, onClose }: { lang: Lang; t: Stri
             {slots.length ? <div className="chips slots">{slots.map((s) => <button type="button" key={s} aria-pressed={s === chosen} onClick={() => { setTime(s); setErrors(({ time: _, ...rest }) => rest); }}>{s}</button>)}</div> : <p className="muted">{t.noSlots}</p>}
             {errors.time && <em className="slots-error" role="alert">{errors.time}</em>}
           </fieldset>
-          <div className="row"><span>{t.guests}</span><Stepper n={guests} set={setGuests} t={t} name={t.guests} min={1} max={cfg.maxGuests} /></div>
+          <div className="row"><span>{t.guests}</span><Stepper n={guests} set={setGuests} t={t} name={t.guests} min={1} max={maxGuests} /></div>
+          <p className="muted form-note">{t.maxGuests.replace('{n}', String(maxGuests))}</p>
           <ContactFields value={contact} set={setContact} errors={errors} t={t} />
+          <ExtraContactFields value={contact} set={setContact} errors={errors} t={t} />
           <Field label={t.note}>{(p) => <input {...p} maxLength={300} placeholder={t.noteBook} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
+          <input ref={trap} className="trap" name="sofa_extra" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <p className="muted form-note">{t.confirmNote}</p>
           <button className="cta full" disabled={state.step === 'sending'}>{state.step === 'sending' ? `${t.sending}…` : t.sendBook}</button>
         </form>
       )}
