@@ -53,16 +53,16 @@ test('telefon va Telegram tekshiruvi', () => {
 test('band qilish: majburiy va ixtiyoriy maydonlar, vaqt va mehmon chegarasi', () => {
   assert.match(buildMessage({ ...booking, email: 'a@b.uz' }, now), /Telegram: @test_mehmon\nEmail: a@b\.uz/);
   assert.doesNotMatch(buildMessage(booking, now), /Email/); assert.ok(buildMessage({ ...booking, email: undefined }, now));
-  assert.ok(buildMessage({ ...booking, date: '2027-01-05' }, now)); assert.ok(buildMessage({ ...booking, hall: 'banquet', guests: 30 }, now));
-  assert.ok(buildMessage({ ...booking, date: '2026-12-23', time: '13:00' }, now));
-  for (const bad of [{ telegram: '' }, { email: 'xato' }, { phone: '+998900000000' }, { name: '12345' }, { name: 'www.spam.uz' }, { time: '23:00' }, { time: '19:10' }, { time: '10:30' }, { date: '2027-01-06' }, { date: '2026-12-23', time: '12:30' }, { guests: 13 }, { hall: 'banquet', guests: 31 }]) assert.equal(buildMessage({ ...booking, ...bad }, now), null, JSON.stringify(bad));
+  assert.ok(buildMessage({ ...booking, hall: 'banquet', guests: 30 }, now));
+  assert.ok(buildMessage({ ...booking, date: '2026-12-23', time: '12:00' }, now));
+  for (const bad of [{ telegram: '' }, { email: 'xato' }, { phone: '+998900000000' }, { name: '12345' }, { name: 'www.spam.uz' }, { time: '23:00' }, { time: '19:10' }, { time: '10:30' }, { date: '2026-12-25' }, { date: '2026-12-23', time: '11:30' }, { guests: 13 }, { hall: 'banquet', guests: 31 }]) assert.equal(buildMessage({ ...booking, ...bad }, now), null, JSON.stringify(bad));
 });
 test('robot va bitta raqamdan ko‘p bron to‘xtatiladi', async () => {
   assert.equal((await call({ ...booking, key, spent: 20000, extra: 'spam' })).status, 400);
   assert.equal((await call({ ...booking, key, spent: 500 })).status, 400); assert.equal((await call({ ...booking, key })).status, 400);
   let t = now, n = 0;
   const handler = createHandler({ env: { TELEGRAM_BOT_TOKEN: '1:t', TELEGRAM_CHAT_ID: '5' }, now: () => t, send: async () => { n++; return { ok: true, json: async () => ({ ok: true }) }; } });
-  const go = (i, over = {}) => call({ ...booking, ...human, date: '2026-12-26', key: String(i).repeat(24), ...over }, { handler });
+  const go = (i, over = {}) => call({ ...booking, ...human, date: '2026-12-24', key: String(i).repeat(24), ...over }, { handler });
   assert.equal((await go(1)).status, 200); assert.equal((await go(2)).status, 200);
   const third = await go(3); assert.equal(third.status, 429); assert.equal(third.data.error, 'phone');
   assert.equal((await go(4, { phone: '+998902223344' })).status, 429); assert.equal((await go(5, { phone: '+998902223344', telegram: '@boshqa_odam' })).status, 200);

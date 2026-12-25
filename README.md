@@ -12,7 +12,7 @@ npm run build
 
 - Restoran nomi, telefon, Instagram, bosh sahnadagi taomlar: `src/config.ts`
 - Taomlar, narxlar, tarkib: `src/dishes.json`, kategoriyalar: `src/menu.ts`
-- Band qilish vaqtlari, har zalga eng ko'p mehmon, bitta raqamdan kuniga nechta bron: `src/booking.json`
+- Band qilish vaqtlari, har zalga eng ko'p mehmon, bitta raqamdan kuniga nechta bron: `src/booking.json` (`days`: 2 = bugun va ertaga, `leadMinutes`: necha daqiqa oldin band qilish kerak, 0 = cheklov yo'q)
 - Zallar: `src/config.ts`
 - 3D zal va kirish animatsiyasi: `src/hall.ts`
 - Pick me tanlovchisi (taom turlari va tanlash qoidasi): `src/pick.ts`. Yangi taomni `TASTE` ro'yxatiga ham qo'shing.
