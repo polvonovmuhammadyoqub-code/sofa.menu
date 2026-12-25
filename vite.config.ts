@@ -12,8 +12,14 @@ function api(): Plugin {
   return { name: 'local-api', configureServer: mount, configurePreviewServer: mount };
 }
 
+/** Telegram va Instagramdagi havola ko'rinishi uchun to'liq manzil kerak; Vercel uni build paytida beradi. */
+function preview(): Plugin {
+  const host = process.env.SITE_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL || 'sofa-menu-woad.vercel.app';
+  return { name: 'link-preview', transformIndexHtml: (html) => html.replaceAll('%SITE%', `https://${host}`) };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), api()],
+  plugins: [react(), api(), preview()],
   build: { chunkSizeWarningLimit: 700 },
 });

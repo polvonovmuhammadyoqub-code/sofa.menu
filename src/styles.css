@@ -254,10 +254,19 @@ button:disabled { opacity: .45; cursor: default; }
 @media (min-width: 760px) { .booking { width: min(1040px, 94vw); } .booking .sheet-body { display: grid; grid-template-columns: 1fr 1.05fr; gap: 0 36px; padding: 0 36px 0 0; } .booking-view { height: 100%; min-height: 560px; margin: 0; } .booking-view::after { inset: 0 0 0 60%; background: linear-gradient(90deg, #20160f00, var(--bg)); } .booking-view span { bottom: 16px; left: 20px; } .booking form, .booking .result { padding: 26px 0 30px; align-self: start; } .chips.days { margin-inline: 0; padding-inline: 0; } .pair { grid-template-columns: 1fr 1fr; gap: 14px; } }
 
 /* Pick me */
-.pick-fab { position: fixed; z-index: 14; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); height: 50px; padding: 0 18px 0 14px; border-radius: 25px; display: flex; align-items: center; gap: 7px; font-weight: 800; background: #fff1dc; color: var(--ink); box-shadow: 0 8px 30px #0008; animation: rise .4s, nudge 5s 2s 3; }
+/* Tugma ostidagi yo'lak: taom narxi va "+" tugmasi yarim yopilib qolmaydi */
+.pick-dock { position: fixed; z-index: 14; left: 0; right: 0; bottom: 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; background: var(--bg); animation: rise .4s; }
+.pick-dock::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.pick-fab { height: 50px; padding: 0 18px 0 14px; border-radius: 25px; display: flex; align-items: center; gap: 7px; font-weight: 800; background: #fff1dc; color: var(--ink); animation: nudge 5s 2s 3; }
 .pick-fab svg { color: #b4540f; }
-body:has(.cart-bar) .pick-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
-@media (min-width: 900px) { .pick-fab { right: var(--pad); } }
+body:has(.cart-bar) .pick-dock { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+body:has(.cart-bar) .pick-fab { height: 58px; border-radius: 29px; }
+@media (max-width: 899px) {
+  body:has(.pick-dock) .cart-bar { left: 16px; translate: none; width: calc(100% - 100px); padding: 0 16px; }
+  body:has(.cart-bar) .pick-fab { width: 58px; padding: 0; justify-content: center; }
+  body:has(.cart-bar) .pick-fab span { display: none; }
+}
+@media (min-width: 900px) { .pick-dock { padding-inline: var(--pad); } body:has(.cart-bar) .pick-dock { padding-right: calc(var(--pad) + 372px); } }
 @keyframes nudge { 0%, 84%, 100% { rotate: 0deg; } 88%, 96% { rotate: -4deg; } 92% { rotate: 4deg; } }
 .pick h2:focus { outline: none; }
 .pick h3 { font-size: 26px; margin-top: 8px; }
@@ -281,3 +290,5 @@ body:has(.cart-bar) .pick-fab { bottom: calc(86px + env(safe-area-inset-bottom))
 @media (max-width: 899px) { .hero-ui { grid-template-columns: minmax(0, 1fr); } .hero-buy { flex-wrap: wrap; justify-content: center; } }
 @media (max-width: 420px) { .hero-buy { gap: 8px; } .hero-buy .ghost, .hero-buy .cta { padding-inline: 13px; gap: 5px; } }
 @media (max-width: 370px) { .top { gap: 8px; } .langs button { min-width: 34px; } .table-tag { font-size: 13px; white-space: nowrap; } .brand { font-size: 22px; } .welcome-ui nav > * { padding: 8px; font-size: 13.5px; gap: 6px; } .hero-nav { gap: 4px; } }
+.card button { flex-shrink: 0; }
+@media (max-width: 370px) { .card button:not(.card-open) { width: 38px; height: 38px; } .card .price { font-size: 13.5px; } body:has(.pick-dock) .cart-bar > span:not(.price) { display: none; } }

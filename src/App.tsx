@@ -277,9 +277,9 @@ export function App() {
       </>}
 
       {count > 0 && !sheetOpen && !welcome && (
-        <button className="cart-bar" onClick={() => setCartOpen(true)}><Icon name="bag" /><span>{t.order}</span><b key={count}>{count}</b><Price value={total} t={t} /></button>
+        <button className="cart-bar" aria-label={`${t.order}: ${count}, ${total} ${t.sum}`} onClick={() => setCartOpen(true)}><Icon name="bag" /><span>{t.order}</span><b key={count}>{count}</b><Price value={total} t={t} /></button>
       )}
-      {inMenu && !sheetOpen && !welcome && <button className="pick-fab" onClick={() => setPicking(true)}><Icon name="spark" /> Pick me</button>}
+      {inMenu && !sheetOpen && !welcome && <div className="pick-dock"><button className="pick-fab" aria-label="Pick me" onClick={() => setPicking(true)}><Icon name="spark" /><span>Pick me</span></button></div>}
       <p className="sr" role="status">{notice && `${notice} ${t.added}`}</p>
 
       {openDish && <DishSheet dish={openDish} lang={lang} t={t} n={cart[openDish.id] ?? 0} set={(n) => setQty(openDish.id, n)} onClose={() => setOpenDish(null)} />}
