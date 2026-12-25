@@ -142,7 +142,7 @@ export function App() {
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
-  // Variant tanlangach kamera zal ichiga uchadi, ostidan menyu chiqadi
+  // Variant tanlangach kamera zal ichiga uchadi, ostidan tanlangan bo'lim chiqadi. Video va 3D taomlar menyudan tepada
   const enter = (then?: () => void) => {
     setWelcome('leaving');
     scrollTo({ top: 0, behavior: 'instant' });
@@ -203,7 +203,7 @@ export function App() {
   return (
     <>
       {welcome && <Welcome t={t} langs={langNav} replay={replay} leaving={welcome === 'leaving'} paused={!!booking || delivery}
-        onMenu={() => enter()} onBook={() => setBooking('main')} onDelivery={() => setDelivery(true)} onAbout={() => enter(() => scrollToId('about', 'instant'))} />}
+        onMenu={() => enter(() => scrollToId('menu', 'instant'))} onBook={() => setBooking('main')} onDelivery={() => setDelivery(true)} onAbout={() => enter(() => scrollToId('about', 'instant'))} />}
       {entered && <>
       <header className="top">
         <button className="round sections" onClick={() => { setReplay(false); setWelcome('open'); }} aria-label={t.sections}><Icon name="grid" /></button>
